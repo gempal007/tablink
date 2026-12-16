@@ -15,6 +15,21 @@ claims their own contribution back.
 - **Chain:** Onyx testnet, chain id `onyx-1`, RPC `https://rpc.onyx.testnets.gno.land:443`
 - **Team:** NEXORA INTELLIGENCE (takumi / gempal007)
 
+## Live proof on Onyx (16 Dec 2026)
+
+Package passed the approvals oracle and is live at the realm page above.
+End-to-end demo, invoice #1 "2x coffee - TabLink demo", 0.5 GNOT:
+
+| Step | Height | Tx hash |
+|---|---|---|
+| Deploy (`addpkg`) | 1889095 | `hnoDBFPCzRVXzm/NlOEIOTAr26sMl14C4e/cVjE+/D8=` |
+| `CreateInvoice` 0.5 GNOT | 1889111 | `dqyg+nMNyC848zRcmCKFrEbVcJJaqxk5T4S5c6j8v90=` |
+| `Pay` 0.2 GNOT (partial, escrow) | 1889113 | `mIHQJlOYq2FeozGQB19jlQoXWL1EYDB9O00Os5ifCY8=` |
+| `Pay` 0.3 GNOT → PAID | 1889115 | `MVo0HSMf3HmaSMy//QmiPSFrlJxnisN00wLKwLBZ4xE=` |
+| `Release` escrow to seller | 1889117 | `av01pQawnSoL2Xy/4NFB9M3F7ZiR+5Pn7nVEAaBzu30=` |
+
+Board after demo: `invoices=1 paid=1 escrow=0ugnot released=500000ugnot`, invoice #1 `RELEASED`.
+
 ## Why
 
 Freelancers and small sellers in chat-based commerce still send a wallet address
@@ -75,17 +90,17 @@ gnokey maketx addpkg \
 # Seller opens a 0.5 GNOT tab, anyone may pay, expires in 1 day:
 gnokey maketx call -pkgpath gno.land/r/g1ys4gxf9eczza60wxvq9vezawg49l4x6hfpmp2k/tablink \
   -func CreateInvoice -args "2x coffee" -args 500000 -args 86400 -args "" \
-  -gas-fee 100000ugnot -gas-wanted 2000000 -chainid onyx-1 -remote $RPC -broadcast <key>
+  -gas-fee 100000ugnot -gas-wanted 10000000 -chainid onyx-1 -remote $RPC -broadcast <key>
 
 # Buyer pays it:
 gnokey maketx call -pkgpath gno.land/r/g1ys4gxf9eczza60wxvq9vezawg49l4x6hfpmp2k/tablink \
   -func Pay -args 1 -send 500000ugnot \
-  -gas-fee 100000ugnot -gas-wanted 2000000 -chainid onyx-1 -remote $RPC -broadcast <key>
+  -gas-fee 100000ugnot -gas-wanted 10000000 -chainid onyx-1 -remote $RPC -broadcast <key>
 
 # Seller releases the escrow:
 gnokey maketx call -pkgpath gno.land/r/g1ys4gxf9eczza60wxvq9vezawg49l4x6hfpmp2k/tablink \
   -func Release -args 1 \
-  -gas-fee 100000ugnot -gas-wanted 2000000 -chainid onyx-1 -remote $RPC -broadcast <key>
+  -gas-fee 100000ugnot -gas-wanted 10000000 -chainid onyx-1 -remote $RPC -broadcast <key>
 ```
 
 `scripts/demo.sh` runs the full create → partial pay → pay → release flow and an

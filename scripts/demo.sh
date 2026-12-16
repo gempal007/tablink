@@ -8,7 +8,7 @@ RPC="${RPC:-https://rpc.onyx.testnets.gno.land:443}"
 PKG="gno.land/r/g1ys4gxf9eczza60wxvq9vezawg49l4x6hfpmp2k/tablink"
 HOME_DIR="${GNO_HOME:-$HOME/.config/gno-tablink}"
 PASS="${GNO_PASS_FILE:-$HOME_DIR/pass.txt}"
-GAS="-gas-fee 100000ugnot -gas-wanted 2000000 -chainid onyx-1 -remote $RPC -broadcast"
+GAS="-gas-fee 100000ugnot -gas-wanted 10000000 -chainid onyx-1 -remote $RPC -broadcast"
 
 call() { # key func args...  (extra flags via SEND env)
   key="$1"; func="$2"; shift 2
