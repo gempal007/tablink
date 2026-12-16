@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TabLink — invoice tabs with on-chain escrow for Gno.land</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;line-height:1.55;color:#1a1a2e;background:#faf8f2}
+  h1{font-size:2.2rem;margin-bottom:0}.tag{color:#6b5b2e;font-size:1.1rem;margin-top:4px}
+  .card{background:#fff;border:1px solid #e5ddc8;border-radius:12px;padding:20px;margin:20px 0}
+  code,pre{background:#f3efe3;border-radius:6px}pre{padding:14px;overflow-x:auto;font-size:.82rem}
+  a{color:#7a5c00}table{border-collapse:collapse;width:100%}td,th{border:1px solid #e5ddc8;padding:6px 10px;text-align:left}
+  .live{white-space:pre-wrap;font-family:ui-monospace,monospace;font-size:.85rem}
+</style>
+</head>
+<body>
+<h1>🍺 TabLink</h1>
+<p class="tag">Share a tab. Get paid in GNOT. Escrow holds the money until the tab is <b>fully</b> paid.</p>
+
+<div class="card">
+<h2>How it works</h2>
+<ol>
+<li><b>Seller</b> opens a tab: <code>CreateInvoice(item, amountUgnot, expirySeconds, buyer)</code></li>
+<li><b>Share the link</b> to the invoice page on gnoweb.</li>
+<li><b>Buyer</b> pays with <code>Pay(id)</code> — partial payments accumulate in escrow, overpayment aborts.</li>
+<li>At full payment the tab flips to <b>PAID</b>; only then can the seller <code>Release(id)</code>.</li>
+<li>Expired before full payment? Every payer <code>Refund(id)</code>s their own contribution.</li>
+</ol>
+<p>Realm: <a href="https://onyx.testnets.gno.land/r/g1ys4gxf9eczza60wxvq9vezawg49l4x6hfpmp2k/tablink">gno.land/r/g1ys4gxf9eczza60wxvq9vezawg49l4x6hfpmp2k/tablink</a>
+· Onyx testnet (<code>onyx-1</code>) · <a href="https://github.com/gempal007/tablink">GitHub</a></p>
+</div>
+
+<div class="card">
+<h2>Live board (read from Onyx RPC)</h2>
+<div class="live" id="board">Loading from rpc.onyx.testnets.gno.land …</div>
+</div>
+
+<div class="card">
+<h2>Try it</h2>
+<pre>gnokey maketx call \
+  -pkgpath gno.land/r/g1ys4gxf9eczza60wxvq9vezawg49l4x6hfpmp2k/tablink \
+  -func CreateInvoice -args "2x coffee" -args 500000 -args 86400 -args "" \
+  -gas-fee 100000ugnot -gas-wanted 2000000 -chainid onyx-1 \
+  -remote https://rpc.onyx.testnets.gno.land:443 -broadcast &lt;key&gt;</pre>
+<p>Built by NEXORA INTELLIGENCE for the Gnome Tavern Hackathon. Testnet only — no real funds.</p>
+</div>
+
+<script>
+const PKG = "gno.land/r/g1ys4gxf9eczza60wxvq9vezawg49l4x6hfpmp2k/tablink";
+async function loadBoard(){
+  const el = document.getElementById("board");
+  try{
+    const res = await fetch("https://rpc.onyx.testnets.gno.land", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({jsonrpc:"2.0",id:1,method:"abci_query",
+        params:{path:"vm/qrender", data:btoa(PKG+":")}})
+    });
+    const j = await res.json();
+    const data = j.result.response.ResponseBase.Data;
+    el.textContent = data ? atob(data) : "Realm not live yet (deploy pending faucet).";
+  }catch(e){ el.textContent = "Could not reach Onyx RPC: " + e; }
+}
+loadBoard();
+</script>
+</body>
+</html>

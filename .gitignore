@@ -1,0 +1,4 @@
+*.key
+pass.txt
+.env*
+demo-video/
